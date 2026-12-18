@@ -1,0 +1,79 @@
+# ============================================================
+# BlueScan AI – Python Dependencies
+# ============================================================
+
+# -- Core Scientific Stack --
+numpy>=1.24.0
+pandas>=2.0.0
+scipy>=1.10.0
+scikit-learn>=1.3.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+plotly>=5.15.0
+
+# -- Deep Learning --
+torch>=2.1.0
+torchvision>=0.16.0
+torchaudio>=2.1.0
+timm>=0.9.5                  # Model zoo (EfficientNet, ResNet)
+segmentation-models-pytorch>=0.3.3  # U-Net / DeepLabV3+
+
+# -- Computer Vision --
+opencv-python>=4.8.0
+Pillow>=10.0.0
+albumentations>=1.3.1        # Augmentation pipeline
+einops>=0.7.0
+
+# -- Object Detection --
+ultralytics>=8.0.0           # YOLOv8/v9
+
+# -- Geospatial --
+rasterio>=1.3.0
+geopandas>=0.13.0
+shapely>=2.0.0
+pyproj>=3.5.0
+fiona>=1.9.0
+sentinelsat>=1.1.1           # Sentinel-2 download
+earthpy>=0.9.4
+
+# -- Spatiotemporal Modeling --
+netCDF4>=1.6.0
+xarray>=2023.6.0
+cartopy>=0.22.0
+
+# -- Clustering & Hotspot --
+hdbscan>=0.8.33
+scikit-image>=0.21.0
+
+# -- Route Optimization --
+networkx>=3.1.0
+ortools>=9.7.0               # Google OR-Tools for VRP
+
+# -- Ocean Data --
+copernicusmarine>=1.1.0      # Copernicus Marine Service client
+boto3>=1.28.0                # NOAA S3 data access
+
+# -- MLflow / Experiment Tracking --
+mlflow>=2.7.0
+tensorboard>=2.13.0
+
+# -- Configuration --
+pyyaml>=6.0
+omegaconf>=2.3.0
+hydra-core>=1.3.0
+
+# -- API & Server --
+fastapi>=0.103.0
+uvicorn>=0.23.0
+httpx>=0.25.0
+
+# -- Testing --
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# -- Utilities --
+tqdm>=4.66.0
+rich>=13.5.0
+loguru>=0.7.0
+python-dotenv>=1.0.0
+click>=8.1.0

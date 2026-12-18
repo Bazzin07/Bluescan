@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BlueScan AI — Marine Debris Intelligence Platform</title>
+  <meta name="description" content="Real-time marine debris monitoring, drift prediction, and vessel route optimization powered by AI."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav" id="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="12" stroke="#00d4ff" stroke-width="1.5"/>
+        <path d="M7 14 Q14 6 21 14 Q14 22 7 14Z" fill="#00d4ff" opacity="0.6"/>
+        <circle cx="14" cy="14" r="3" fill="#00d4ff"/>
+        <circle cx="14" cy="14" r="1.5" fill="#fff"/>
+      </svg>
+    </div>
+    <div class="nav-title">
+      <span class="nav-name">BLUESCAN</span>
+      <span class="nav-sub">AI MARINE INTELLIGENCE</span>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="dashboard">DASHBOARD</button>
+    <button class="nav-tab" data-tab="detection">DETECTION</button>
+    <button class="nav-tab" data-tab="prediction">FORECAST</button>
+    <button class="nav-tab" data-tab="routing">ROUTING</button>
+    <button class="nav-tab" data-tab="analytics">ANALYTICS</button>
+  </div>
+
+  <div class="nav-status">
+    <div class="status-indicator online">
+      <span class="status-dot"></span>
+      <span class="status-text">SYSTEMS ONLINE</span>
+    </div>
+    <div class="nav-time" id="navTime"></div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main" id="main">
+
+  <!-- ==================== DASHBOARD TAB ==================== -->
+  <div class="tab-content active" id="tab-dashboard">
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card critical">
+        <div class="stat-icon">⚠</div>
+        <div class="stat-body">
+          <div class="stat-label">CRITICAL HOTSPOTS</div>
+          <div class="stat-value" id="statCritical">—</div>
+          <div class="stat-trend up">↑ 3 since yesterday</div>
+        </div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-icon">🛰</div>
+        <div class="stat-body">
+          <div class="stat-label">DEBRIS DETECTIONS</div>
+          <div class="stat-value" id="statDetections">—</div>
+          <div class="stat-trend up">↑ 12% vs last scan</div>
+        </div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">✈</div>
+        <div class="stat-body">
+          <div class="stat-label">ROUTE COVERAGE</div>
+          <div class="stat-value" id="statCoverage">—</div>
+          <div class="stat-trend">Optimized route</div>
+        </div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon">⚖</div>
+        <div class="stat-body">
+          <div class="stat-label">DEBRIS ESTIMATE</div>
+          <div class="stat-value" id="statDebris">—</div>
+          <div class="stat-trend">Total across hotspots</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map + Side Panels -->
+    <div class="map-layout">
+
+      <!-- Left Panel -->
+      <div class="panel left-panel">
+        <div class="panel-header">
+          <span class="panel-title">HOTSPOT REGISTRY</span>
+          <span class="panel-badge" id="hotspotCount">0</span>
+        </div>
+        <div class="hotspot-filters">
+          <button class="filter-btn active" data-priority="all">ALL</button>
+          <button class="filter-btn" data-priority="critical">CRITICAL</button>
+          <button class="filter-btn" data-priority="high">HIGH</button>
+          <button class="filter-btn" data-priority="medium">MEDIUM</button>
+        </div>
+        <div class="hotspot-list" id="hotspotList">
+          <div class="loading-skeleton"></div>
+          <div class="loading-skeleton"></div>
+          <div class="loading-skeleton"></div>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div class="map-container">
+        <div class="map-controls">
+          <button class="map-btn" id="btnSatellite" title="Toggle Satellite Layer">🛰</button>
+          <button class="map-btn" id="btnHeatmap" title="Toggle KDE Heatmap">🔥</button>
+          <button class="map-btn" id="btnRoute" title="Toggle Route">🚢</button>
+          <button class="map-btn" id="btnDrift" title="Toggle Drift Forecast">🌊</button>
+          <button class="map-btn active" id="btnHotspots" title="Toggle Hotspots">📍</button>
+        </div>
+        <div id="map"></div>
+        <div class="map-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:#ff3b5c"></span>Critical</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#ff8c42"></span>High</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#ffd166"></span>Medium</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#06d6a0"></span>Low</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#00d4ff;width:20px;height:3px;border-radius:2px"></span>Route</div>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="panel right-panel">
+        <div class="panel-header">
+          <span class="panel-title">DRIFT FORECAST</span>
+          <span class="panel-badge green">LIVE</span>
+        </div>
+        <div class="forecast-tabs">
+          <button class="fc-tab active" data-h="24h">24H</button>
+          <button class="fc-tab" data-h="72h">72H</button>
+          <button class="fc-tab" data-h="7d">7-DAY</button>
+        </div>
+        <div class="forecast-visualizer" id="forecastCanvas">
+          <canvas id="driftCanvas" width="240" height="200"></canvas>
+          <div class="forecast-label" id="forecastHorizonLabel">24-Hour Forecast</div>
+        </div>
+        <div class="route-metrics" id="routeMetrics">
+          <div class="panel-header">
+            <span class="panel-title">ROUTE METRICS</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Distance</span>
+            <span class="metric-value" id="mDist">—</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Duration</span>
+            <span class="metric-value" id="mTime">—</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Fuel Use</span>
+            <span class="metric-value" id="mFuel">—</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Algorithm</span>
+            <span class="metric-value" id="mAlgo">—</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Coverage</span>
+            <div class="metric-bar-wrap">
+              <div class="metric-bar" id="mCoverageBar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: System Status + Pipeline Log -->
+    <div class="bottom-row">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">SYSTEM STATUS</span></div>
+        <div class="system-grid">
+          <div class="sys-item online">
+            <div class="sys-icon">🛰</div>
+            <div class="sys-name">Satellite Engine</div>
+            <div class="sys-status">ONLINE</div>
+          </div>
+          <div class="sys-item online">
+            <div class="sys-icon">🚁</div>
+            <div class="sys-name">Drone Detector</div>
+            <div class="sys-status">ONLINE</div>
+          </div>
+          <div class="sys-item online">
+            <div class="sys-icon">🧠</div>
+            <div class="sys-name">ConvLSTM Engine</div>
+            <div class="sys-status">ONLINE</div>
+          </div>
+          <div class="sys-item online">
+            <div class="sys-icon">🗺</div>
+            <div class="sys-name">Route Optimizer</div>
+            <div class="sys-status">ONLINE</div>
+          </div>
+          <div class="sys-item">
+            <div class="sys-icon">🌊</div>
+            <div class="sys-name">CMEMS Feed</div>
+            <div class="sys-status idle">IDLE</div>
+          </div>
+          <div class="sys-item">
+            <div class="sys-icon">💨</div>
+            <div class="sys-name">NOAA Wind Feed</div>
+            <div class="sys-status idle">IDLE</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel pipeline-log">
+        <div class="panel-header">
+          <span class="panel-title">PIPELINE LOG</span>
+          <button class="panel-action" id="btnRunPipeline">▶ RUN PIPELINE</button>
+        </div>
+        <div class="log-terminal" id="logTerminal">
+          <div class="log-line"><span class="log-ts">22:26:19</span><span class="log-level info">INFO</span><span class="log-msg">BlueScan AI Pipeline initialized</span></div>
+          <div class="log-line"><span class="log-ts">22:26:19</span><span class="log-level info">INFO</span><span class="log-msg">Loading satellite configuration</span></div>
+          <div class="log-line"><span class="log-ts">22:26:20</span><span class="log-level ok">OK  </span><span class="log-msg">Segmentation model ready (DeepLabV3+/ResNet50)</span></div>
+          <div class="log-line"><span class="log-ts">22:26:20</span><span class="log-level ok">OK  </span><span class="log-msg">YOLOv8-L detection model ready</span></div>
+          <div class="log-line"><span class="log-ts">22:26:21</span><span class="log-level ok">OK  </span><span class="log-msg">ConvLSTM drift model loaded (3-layer, 64-128-64)</span></div>
+          <div class="log-line"><span class="log-ts">22:26:21</span><span class="log-level info">INFO</span><span class="log-msg">Awaiting pipeline trigger...</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== DETECTION TAB ==================== -->
+  <div class="tab-content" id="tab-detection">
+    <div class="tab-banner">
+      <h2 class="tab-title">Detection Engine</h2>
+      <p class="tab-desc">Satellite segmentation (U-Net / DeepLabV3+) + Drone object detection (YOLOv8)</p>
+    </div>
+    <div class="detection-layout">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">SATELLITE SEGMENTATION</span></div>
+        <div class="seg-demo" id="segDemo">
+          <canvas id="segCanvas" width="400" height="300"></canvas>
+          <div class="seg-legend">
+            <div class="seg-class" style="--c:#1a73e8">Water</div>
+            <div class="seg-class" style="--c:#ff3b5c">Marine Debris</div>
+            <div class="seg-class" style="--c:#06d6a0">Algae/Seaweed</div>
+            <div class="seg-class" style="--c:#ffd166">Sea Foam</div>
+            <div class="seg-class" style="--c:#8b6914">Land/Coast</div>
+          </div>
+        </div>
+        <div class="seg-metrics">
+          <div class="metric-row"><span class="metric-label">mIoU</span><span class="metric-value target">Target: ≥ 0.75</span></div>
+          <div class="metric-row"><span class="metric-label">F1-Score</span><span class="metric-value target">Target: ≥ 0.80</span></div>
+          <div class="metric-row"><span class="metric-label">Architecture</span><span class="metric-value">DeepLabV3+ / ResNet50</span></div>
+          <div class="metric-row"><span class="metric-label">Input Bands</span><span class="metric-value">B02 B03 B04 B08 B11 B12</span></div>
+          <div class="metric-row"><span class="metric-label">Spectral Index</span><span class="metric-value cyan">FDI (Floating Debris Index)</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">DRONE DETECTION (YOLOv8)</span></div>
+        <div class="drone-demo" id="droneDemo">
+          <canvas id="droneCanvas" width="400" height="300"></canvas>
+        </div>
+        <div class="class-chips">
+          <span class="chip" style="--c:#ff3b5c">🍶 Plastic Bottle</span>
+          <span class="chip" style="--c:#ffd166">🛍 Plastic Bag</span>
+          <span class="chip" style="--c:#1a73e8">🕸 Fishing Net</span>
+          <span class="chip" style="--c:#8b5cf6">🪢 Rope</span>
+          <span class="chip" style="--c:#06d6a0">🪵 Wood Debris</span>
+          <span class="chip" style="--c:#ff8c42">🗑 Mixed Waste</span>
+          <span class="chip" style="--c:#aaaaaa">🧊 Foam/EPS</span>
+        </div>
+        <div class="seg-metrics">
+          <div class="metric-row"><span class="metric-label">mAP50</span><span class="metric-value target">Target: ≥ 0.80</span></div>
+          <div class="metric-row"><span class="metric-label">Precision</span><span class="metric-value target">Target: ≥ 0.85</span></div>
+          <div class="metric-row"><span class="metric-label">Augmentation</span><span class="metric-value">Mosaic + Mixup + CopyPaste</span></div>
+        </div>
+      </div>
+
+      <div class="panel fdi-panel">
+        <div class="panel-header"><span class="panel-title">FLOATING DEBRIS INDEX (FDI)</span></div>
+        <canvas id="fdiCanvas" width="300" height="200"></canvas>
+        <div class="fdi-formula">
+          <div class="formula-box">
+            FDI = NIR − (RE + SWIR₁ × λ_corr)
+          </div>
+          <div class="fdi-scale">
+            <div class="fdi-bar"></div>
+            <div class="fdi-labels"><span>0.0 · Water</span><span>0.05 · Potential</span><span>0.10+ · Debris</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FORECAST TAB ==================== -->
+  <div class="tab-content" id="tab-prediction">
+    <div class="tab-banner">
+      <h2 class="tab-title">Drift Prediction Engine</h2>
+      <p class="tab-desc">ConvLSTM spatiotemporal model with 24h / 72h / 7-day debris drift forecasts</p>
+    </div>
+    <div class="forecast-layout">
+      <div class="panel forecast-main">
+        <div class="panel-header">
+          <span class="panel-title">CONVLSTM DRIFT MODEL</span>
+          <div class="forecast-tabs">
+            <button class="fc-tab active" data-h="24h">24H</button>
+            <button class="fc-tab" data-h="72h">72H</button>
+            <button class="fc-tab" data-h="7d">7-DAY</button>
+          </div>
+        </div>
+        <canvas id="driftForecastCanvas" width="700" height="400"></canvas>
+      </div>
+      <div class="panel forecast-side">
+        <div class="panel-header"><span class="panel-title">MODEL ARCHITECTURE</span></div>
+        <div class="arch-diagram" id="archDiagram">
+          <div class="arch-node input">Input<br><small>(T×8×H×W)</small></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node lstm">ConvLSTM<br><small>64 ch</small></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node lstm">ConvLSTM<br><small>128 ch</small></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node lstm">ConvLSTM<br><small>64 ch</small></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node output">Multi-Horizon<br><small>24h/72h/7d</small></div>
+        </div>
+        <div class="seg-metrics">
+          <div class="metric-row"><span class="metric-label">Target RMSE</span><span class="metric-value cyan">≤ 5 km/24h</span></div>
+          <div class="metric-row"><span class="metric-label">History</span><span class="metric-value">8 × 3H steps</span></div>
+          <div class="metric-row"><span class="metric-label">Variables</span><span class="metric-value">uo vo u10 v10 sst ssh</span></div>
+          <div class="metric-row"><span class="metric-label">Physics</span><span class="metric-value">Lagrangian tracker</span></div>
+          <div class="metric-row"><span class="metric-label">Uncertainty</span><span class="metric-value">Softplus head</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ROUTING TAB ==================== -->
+  <div class="tab-content" id="tab-routing">
+    <div class="tab-banner">
+      <h2 class="tab-title">Route Optimization Engine</h2>
+      <p class="tab-desc">Multi-objective Genetic Algorithm + A* search for optimal cleanup vessel routing</p>
+    </div>
+    <div class="routing-layout">
+      <div class="panel routing-map-panel">
+        <div class="panel-header">
+          <span class="panel-title">OPTIMIZED ROUTE</span>
+          <div class="algo-selector">
+            <label class="algo-label">Algorithm:</label>
+            <select id="algoSelect" class="algo-select">
+              <option value="genetic">Genetic Algorithm</option>
+              <option value="astar">A* Search</option>
+            </select>
+            <button class="run-btn" id="btnReoptimize">▶ OPTIMIZE</button>
+          </div>
+        </div>
+        <div id="routeMap" style="height:450px;border-radius:8px;overflow:hidden;"></div>
+      </div>
+      <div class="panel routing-side">
+        <div class="panel-header"><span class="panel-title">VESSEL CONFIGURATION</span></div>
+        <div class="vessel-card">
+          <div class="vessel-icon">🚢</div>
+          <div class="vessel-name">Cleanup Vessel Alpha</div>
+          <div class="vessel-specs">
+            <div class="vessel-spec"><span>Speed</span><span>12 km/h</span></div>
+            <div class="vessel-spec"><span>Fuel Cap.</span><span>5,000 L</span></div>
+            <div class="vessel-spec"><span>Payload</span><span>2,000 kg</span></div>
+            <div class="vessel-spec"><span>Max Sea State</span><span>Beaufort 4</span></div>
+          </div>
+        </div>
+        <div class="panel-header" style="margin-top:18px"><span class="panel-title">OPTIMIZATION OBJECTIVES</span></div>
+        <div class="obj-bars">
+          <div class="obj-item">
+            <div class="obj-row"><span>Travel Time</span><span>30%</span></div>
+            <div class="obj-track"><div class="obj-fill" style="width:30%;background:#00d4ff"></div></div>
+          </div>
+          <div class="obj-item">
+            <div class="obj-row"><span>Fuel Use</span><span>30%</span></div>
+            <div class="obj-track"><div class="obj-fill" style="width:30%;background:#06d6a0"></div></div>
+          </div>
+          <div class="obj-item">
+            <div class="obj-row"><span>Coverage</span><span>40%</span></div>
+            <div class="obj-track"><div class="obj-fill" style="width:40%;background:#ffd166"></div></div>
+          </div>
+        </div>
+        <div class="panel-header" style="margin-top:18px"><span class="panel-title">ROUTE OUTPUT</span></div>
+        <div class="seg-metrics" id="routingMetrics">
+          <div class="metric-row"><span class="metric-label">Waypoints</span><span class="metric-value" id="rWaypoints">—</span></div>
+          <div class="metric-row"><span class="metric-label">Distance</span><span class="metric-value" id="rDist">—</span></div>
+          <div class="metric-row"><span class="metric-label">Duration</span><span class="metric-value" id="rTime">—</span></div>
+          <div class="metric-row"><span class="metric-label">Fuel</span><span class="metric-value" id="rFuel">—</span></div>
+          <div class="metric-row"><span class="metric-label">Debris Collected</span><span class="metric-value" id="rDebris">—</span></div>
+          <div class="metric-row"><span class="metric-label">Coverage</span><span class="metric-value cyan" id="rCoverage">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ANALYTICS TAB ==================== -->
+  <div class="tab-content" id="tab-analytics">
+    <div class="tab-banner">
+      <h2 class="tab-title">Geospatial Analytics</h2>
+      <p class="tab-desc">Historical trend analysis, model performance metrics, and dataset statistics</p>
+    </div>
+    <div class="analytics-grid">
+      <div class="panel"><div class="panel-header"><span class="panel-title">DEBRIS DETECTION TREND</span></div><canvas id="trendChart" width="400" height="200"></canvas></div>
+      <div class="panel"><div class="panel-header"><span class="panel-title">MODEL PERFORMANCE</span></div><canvas id="perfChart" width="400" height="200"></canvas></div>
+      <div class="panel"><div class="panel-header"><span class="panel-title">DEBRIS CLASS DISTRIBUTION</span></div><canvas id="classChart" width="300" height="200"></canvas></div>
+      <div class="panel"><div class="panel-header"><span class="panel-title">DRIFT FORECAST ACCURACY (RMSE km)</span></div><canvas id="rmseChart" width="400" height="200"></canvas></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Notification Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/dashboard.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+# ============================================================
+# BlueScan AI – Route Optimization Configuration
+# ============================================================
+
+vessel:
+  name: "Cleanup Vessel Alpha"
+  speed_kmh: 12.0                 # Nominal speed
+  max_speed_kmh: 18.0
+  fuel_capacity_liters: 5000
+  fuel_consumption_lph: 45.0      # Liters per hour at nominal speed
+  collection_capacity_kg: 2000
+  collection_rate_kg_per_km: 15.0 # Average collection rate
+  max_operating_sea_state: 4      # Beaufort scale
+  turning_radius_m: 50
+
+optimization:
+  algorithm: "genetic"            # "astar" | "genetic" | "rl"
+  objective:
+    minimize_travel_time: true
+    minimize_fuel: true
+    maximize_coverage: true
+    weights:
+      travel_time: 0.3
+      fuel: 0.3
+      coverage: 0.4
+  
+  genetic:
+    population_size: 100
+    generations: 500
+    crossover_rate: 0.85
+    mutation_rate: 0.15
+    elite_size: 5
+    tournament_size: 5
+  
+  astar:
+    heuristic: "euclidean"
+    weight: 1.5                   # Weighted A* inflation factor
+  
+  rl:
+    algorithm: "ppo"
+    total_timesteps: 1000000
+    learning_rate: 3.0e-4
+
+constraints:
+  max_mission_hours: 120
+  min_debris_density: 0.1        # kg/km² threshold to visit
+  restricted_zones: "dataset/ais_data/restricted_zones.geojson"
+  ais_avoidance: true
+  weather_threshold_beaufort: 4
+
+grid:
+  resolution_km: 1.0
+  bbox: [79.0, 8.0, 92.0, 22.0]  # [lon_min, lat_min, lon_max, lat_max]
+
+output:
+  route_dir: "outputs/cleanup_routes"
+  metrics_dir: "outputs/route_metrics"
+  geojson: true
+  kml: true

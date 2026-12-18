@@ -1,0 +1,48 @@
+# Local datasets, model weights, and generated results
+data/
+dataset/
+dataset_real/
+datasets/
+models/
+output/
+outputs/
+runs/
+tmp/
+*.pt
+*.pt.bak
+*.pth
+*.ckpt
+*.log
+
+# Credentials and local environment
+.env
+.env.*
+.netrc
+*.pem
+*.key
+*credentials*.json
+*secret*.json
+.venv/
+venv/
+
+# Agent instructions and generated graphs
+AGENTS.md
+.agent/
+.agents/
+.claude/
+.codex/
+.cursor/
+.github/copilot-instructions.md
+graphify-out/
+
+# Python and editor artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+build/
+dist/
+.DS_Store

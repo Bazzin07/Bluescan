@@ -1,0 +1,77 @@
+# ============================================================
+# BlueScan AI – Satellite Segmentation Configuration
+# ============================================================
+
+data:
+  raw_dir: "dataset/satellite/raw"
+  processed_dir: "dataset/satellite/processed"
+  mask_dir: "dataset/satellite/masks"
+  patch_size: 256
+  overlap: 64
+  bands:
+    - B02   # Blue (490nm)
+    - B03   # Green (560nm)
+    - B04   # Red (665nm)
+    - B08   # NIR (842nm)
+    - B11   # SWIR1 (1610nm)
+    - B12   # SWIR2 (2190nm)
+  num_classes: 5   # Water, Debris, Algae, Foam, Land
+  class_names:
+    0: "Water"
+    1: "Marine Debris"
+    2: "Algae/Seaweed"
+    3: "Sea Foam"
+    4: "Land/Coast"
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+
+model:
+  architecture: "deeplabv3plus"   # "unet" | "deeplabv3plus"
+  encoder: "resnet50"              # "resnet50" | "efficientnet-b4"
+  encoder_weights: "imagenet"
+  in_channels: 6
+  num_classes: 5
+  activation: null
+
+training:
+  epochs: 100
+  batch_size: 16
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-5
+  optimizer: "adamw"
+  scheduler: "cosine"
+  warmup_epochs: 5
+  loss:
+    dice_weight: 0.5
+    bce_weight: 0.5
+  early_stopping_patience: 15
+  amp: true                         # Automatic Mixed Precision
+  gradient_clip: 1.0
+
+augmentation:
+  horizontal_flip: 0.5
+  vertical_flip: 0.3
+  random_rotate_90: 0.5
+  brightness_contrast: 0.2
+  gaussian_noise: 0.1
+  random_crop: true
+
+evaluation:
+  metrics:
+    - mIoU
+    - F1
+    - pixel_accuracy
+    - precision
+    - recall
+
+output:
+  checkpoint_dir: "models/satellite"
+  log_dir: "logs/satellite"
+  export_onnx: true
+  georef_output: "outputs/satellite_debris_maps"
+
+aoi:
+  name: "Bay_of_Bengal_South_Asia"
+  bbox: [79.0, 8.0, 92.0, 22.0]   # [lon_min, lat_min, lon_max, lat_max]
+  epsg: 4326

@@ -1,0 +1,44 @@
+# ============================================================
+# BlueScan AI – Area of Interest (AOI) Configuration
+# ============================================================
+
+aoi_regions:
+  - name: "Bay_of_Bengal"
+    bbox: [79.0, 8.0, 92.0, 22.0]
+    priority: high
+    description: "High debris accumulation zone – Bay of Bengal"
+  
+  - name: "Andaman_Sea"
+    bbox: [95.0, 5.0, 102.0, 16.0]
+    priority: high
+    description: "Andaman Sea coastal debris corridor"
+  
+  - name: "Arabian_Sea_West"
+    bbox: [58.0, 12.0, 72.0, 24.0]
+    priority: medium
+    description: "Arabian Sea monsoon drift corridor"
+  
+  - name: "Malacca_Strait"
+    bbox: [98.0, 1.0, 105.0, 7.0]
+    priority: high
+    description: "Malacca Strait high-traffic debris accumulation"
+
+sentinel2:
+  collection: "SENTINEL-2"
+  level: "L2A"
+  cloud_cover_max: 20           # percent
+  start_date: "2023-01-01"
+  end_date: "2024-12-31"
+  bands:
+    - "B02"
+    - "B03"
+    - "B04"
+    - "B08"
+    - "B11"
+    - "B12"
+    - "SCL"                    # Scene Classification Layer for cloud masking
+
+download:
+  output_dir: "dataset/satellite/raw"
+  max_tiles_per_aoi: 50
+  tile_size: 10980              # Sentinel-2 tile size in pixels

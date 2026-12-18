@@ -1,0 +1,63 @@
+# ============================================================
+# BlueScan AI – Drift Prediction Configuration
+# ============================================================
+
+data:
+  currents_dir: "dataset/ocean_data/currents"
+  wind_dir: "dataset/ocean_data/wind"
+  merged_dir: "dataset/spatiotemporal_merged"
+  grid_resolution: 0.083          # degrees (~9km at equator)
+  temporal_resolution: "3H"       # 3-hourly data
+  history_steps: 8                # 24-hour history (8 × 3H)
+  forecast_horizons:
+    - 8                           # 24-hour forecast
+    - 24                          # 72-hour forecast
+    - 56                          # 7-day forecast
+
+variables:
+  currents:
+    - "uo"                        # Eastward sea water velocity
+    - "vo"                        # Northward sea water velocity
+  wind:
+    - "u10"                       # 10m U-wind component
+    - "v10"                       # 10m V-wind component
+  surface:
+    - "sst"                       # Sea surface temperature
+    - "ssh"                       # Sea surface height
+  debris:
+    - "density"                   # Debris concentration
+    - "type_class"                # Debris type index
+
+model:
+  architecture: "convlstm"        # "convlstm" | "gnn" | "lagrangian"
+  hidden_channels: [64, 128, 64]
+  kernel_size: [3, 3]
+  num_layers: 3
+  input_channels: 8
+  bias: true
+  return_all_layers: false
+  dropout: 0.2
+
+training:
+  epochs: 200
+  batch_size: 8
+  learning_rate: 5.0e-4
+  weight_decay: 1.0e-5
+  optimizer: "adam"
+  scheduler: "reduce_on_plateau"
+  scheduler_patience: 10
+  scheduler_factor: 0.5
+  loss: "huber"                   # "mse" | "mae" | "huber"
+  early_stopping_patience: 20
+
+evaluation:
+  metrics:
+    - RMSE
+    - MAE
+    - trajectory_error_km
+    - skill_score
+
+output:
+  checkpoint_dir: "models/drift"
+  log_dir: "logs/drift"
+  forecast_dir: "outputs/drift_forecasts"

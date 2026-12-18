@@ -1,0 +1,70 @@
+# ============================================================
+# BlueScan AI – Drone Object Detection Configuration
+# ============================================================
+
+data:
+  images_dir: "dataset/drone/images"
+  annotations_dir: "dataset/drone/annotations"
+  format: "yolo"                   # "yolo" | "coco"
+  image_size: 640
+  num_classes: 7
+  class_names:
+    0: "plastic_bottle"
+    1: "plastic_bag"
+    2: "fishing_net"
+    3: "rope"
+    4: "wood_debris"
+    5: "mixed_waste"
+    6: "foam_polystyrene"
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+
+model:
+  architecture: "yolov8l"          # yolov8n/s/m/l/x | yolov9c/e
+  pretrained: true
+  pretrained_weights: "yolov8l.pt"
+
+training:
+  epochs: 150
+  batch_size: 16
+  image_size: 640
+  learning_rate: 1.0e-3
+  weight_decay: 5.0e-4
+  optimizer: "sgd"                 # "sgd" | "adamw"
+  momentum: 0.937
+  warmup_epochs: 3
+  cosine_lr: true
+  label_smoothing: 0.0
+  iou_threshold: 0.50
+  conf_threshold: 0.25
+  nms_threshold: 0.45
+
+augmentation:
+  mosaic: 1.0
+  mixup: 0.15
+  copy_paste: 0.3
+  degrees: 10.0
+  translate: 0.1
+  scale: 0.5
+  shear: 2.0
+  perspective: 0.0
+  flipud: 0.05
+  fliplr: 0.5
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+
+evaluation:
+  metrics:
+    - mAP50
+    - mAP50-95
+    - precision
+    - recall
+    - F1
+
+output:
+  checkpoint_dir: "models/drone"
+  log_dir: "logs/drone"
+  export_onnx: true
+  export_trt: false
